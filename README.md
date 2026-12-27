@@ -1,6 +1,6 @@
 # UUID-Board
 
-🔗 **Live demo:** [https://1001bug.github.io/uuid-board/](https://1001bug.github.io/uuid-board/)
+🔗 **Live demo:** [https://1001bug.github.io/UUID-Board/](https://1001bug.github.io/UUID-Board/)
 
 
  
