@@ -1,0 +1,109 @@
+
+<div class="help">
+            <h2>Group-first chat</h2>
+            <!--p>Unlike typical messengers where peer-to-peer communication is the main mode, this chat acts as a noisy room or market square.
+                Everyone can listen, and anyone can speak. You don't know who is here. Even if someone sends a message, you cannot confirm their identity.
+                Everything is in plain text; there is no encryption! Do not share any sensitive information, or any illegal, fraudulent, rude, or boorish content.
+            </p-->
+            <p>Unlike traditional peer-to-peer messaging apps, this space operates more like a public town square or a noisy marketplace.
+                Here, all participants can listen to the conversation, and anyone is free to speak up.
+                <br>
+                Please keep in mind that identities are not confirmed; you may not know exactly who is present in the chat at any given moment.
+                Furthermore, all communication takes place in open text without encryption. Because of this transparency and lack of anonymity verification, it is crucial that we all exercise caution.
+                <br>
+                Do not share any sensitive personal information, illegal content, fraudulent schemes, or anything that could be considered rude, boorish, or offensive.
+                Let's strive to maintain a respectful and safe environment for everyone, even in this open forum.
+                <br>
+                Thank you for your cooperation.
+
+            </p>
+
+            <h2>The flow</h2>
+            <p>In general flow looks like this: one create a random chat, gets link (Copy link to clipboard) and send it to others.<br>
+                Once chat link been opened it will be remembered in your browser.
+                Next time you open this page you will see this menu and can open the chat again.
+            </p>
+            <p>On first enter the random author id assigned to you. Based on the ID, one of the 100+ icons and a color is selected. Pretty random but not unique.
+                You can reset it to next random id to get new icon and color, but you will see you previous messages as written by someone else.
+            </p>
+            <p>Again. Keep in mind. All messages stored in open text and chats accessible by anyone who has the link. Do not share any sensitive data!
+            </p>
+            <h2>Features</h2>
+            <p><b>The nickname</b> is optional. By default, others see your ID.
+                The nickname change is not retroactive. Old messages will have a previous one.
+                Nickname length is limited to <%= length($srv_author_id)%> characters.
+                And some characters are forbidden.
+            </p>
+
+            <p>
+                <b>You</b> can send text message<br>
+                <b>You</b> can paste small image. Or use dedicated button to choose photo from library.<br>
+                <b>You</b> can record 30 sec audio message. Not every web browser can record and play audio.
+            </p>
+
+            <p>
+                <b>A text message</b> containing only an URL will be converted to a link. But an URL mixed with text will be sanitized for safety. Copy and paste to see how it works:</p>
+            <div class="pre-like" data-common-action="copy-text">https://this.is.valid.link/to/an/imaginary/website<svg class="icon24 js-only"><use  href="#icon-copy-check"></use></svg></div>
+
+
+            <div class="pre-like" data-common-action="copy-text">Mix of broken URL:
+dangerous.com/link
+and valid URL:
+http://go.to.wrong.com<svg class="icon24 js-only"><use  href="#icon-copy-check"></use></svg></div>
+            <p><b>Some</b> simple formatting can be used: wrap text with * or _ or ~ or double || and look for result</p>
+            <div class="pre-like" data-common-action="copy-text">This *text* will look different.
+And this _text_ will look different too.
+Same about this ~text~.
+And some ||feature|| from Signal App
+<svg class="icon24 js-only"><use  href="#icon-copy-check"></use></svg></div>
+
+
+            <h2>Limitations</h2>
+            <p><b>PET</b> project means do something driven by passion, curiosity, or interest rather than an external assignment or obligation.</p>
+            <p><b>Not</b> only knowledge and experience are limited but resources too. So don't expect anything robust and stable here.</p>
+            <p><b>Also</b> keep in mind that:
+            <ul>
+                <li>The message length is limited to <%= $msg_length %> characters</li>
+                <li>The chat is a circular list of <%= $records_num_limit %> messages. New messages displace the old ones.</li>
+                <li>Message storage time limited to <%= $storage_days %> days</li>
+                <li>Messages stored in open text</li>
+                <li>Chats are accessible by anyone with a direct link</li>
+                <li>And these settings can be changed without warning.</li>
+            </ul>
+            </p>
+
+
+            <h2>FAQ</h2>
+
+            <dl>
+                <dt>What website know about users?</dt>
+                <dd>Since no registrations, no logins, no personal data, take a look at <a href="<%= url_for('get_tos') %>">PP and ToS</a> for formal things.<br>
+                    For standard diagnostics your browser name and your IP caught in web server logs.<br>
+                    <strong>Your IP as it will be in logs:</strong>
+                    <div class="pre-like"><em data-common-action="swap-text" data-swap-value="<%= $c->tx->remote_address // 'empty IP address string'%>">Click to reveal</em></div>
+                    <strong>Your browser user-agent string as it will be in logs:</strong>
+                    <div class="pre-like"><em data-common-action="swap-text" data-swap-value="<%= $c->req->headers->user_agent // 'empty browser user-agent string' %>">Click to reveal</em></div>
+                </dd>
+            </dl>
+
+            <dl>
+                <dt>What is Reset ID?</dt>
+                <dd>The ID required for distinguishes participants to align UI (e.g., left vs. right message bubbles). Regenerating the ID clears identity and rejoins the chat as a new participant.</dd>
+            </dl>
+            <dl>
+                <dt>What is Reset ALL?</dt>
+                <dd>Since server does not know you, you visited chats stored in your browser and sends with every request (Cookie). If cookie removed &ndash; you cannot open any chat anymore.<br>
+                    It is good if you want a fresh start or wipe evidence out. This is bad if you do this accidentally. To get to the chat again you need direct link from someone who has it.
+                </dd>
+            </dl>
+            <dl>
+                <dt></dt>
+                <dd></dd>
+            </dl>
+            <dl>
+                <dt></dt>
+                <dd></dd>
+            </dl>
+
+
+        </div>

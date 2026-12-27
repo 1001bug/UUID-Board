@@ -1,0 +1,115 @@
+<style>
+    .export-modal-data {
+        p-adding: 18px;
+    }
+    .export-modal-data .hide {
+        display: none !important;
+    }
+    .export-modal-data button {
+        outline: none;
+        border: none;
+        background--color: #e0e0e0;
+        color: inherit;
+        font-family: inherit;
+        font-size: inherit;
+        padding: 4px 8px;
+        cursor: pointer;
+    }
+    .export-modal-data h2 {
+        text-decoration: underline dotted;
+        text-underline-offset: 0.2em;
+    }
+    .export-modal-data form.close-form {
+        display: flex;
+        justify-content: flex-end
+    }
+    .export-modal-data .grid {
+        display: flex;
+        max-width: var(--max-width);
+        gap: 1em;
+        flex-flow: row wrap;
+        align-self: center;
+        font-family: monospace;
+        text-transform: uppercase;
+    }
+    .export-modal-data .header {
+        display: flex;
+        flex-flow: row wrap;
+        gap: 0.5em;
+        align-items: center;
+        margin: 0.5em 0;
+        white-space: nowrap;
+    }
+    .export-modal-data .footer {
+        opacity: 0.5;
+        font-family: monospace;
+    }
+
+    .export-modal-data .link {
+        font-family: monospace;
+        margin-bottom: 1em;
+    }
+    svg.qrcode {
+        width: 10em;
+        height: auto;
+    }
+
+</style><div class="export-modal-data" ><!-- MODAL BEGIN -->
+    <!--
+    style="background: #fff;      /* обязательно непрозрачный фон */
+  border-radius: 12px;
+  padding: 24px;
+  max-width: 480px;
+  width: 100%;
+  max-height: 90vh;
+  overflow: auto;"
+  -->
+
+<H1 class="header" style="margin-top: 0;">
+    Export chat <svg class="icon24 js-only" data-common-action="share" data-common-share-locator="all" data-common-share-title="<%= $thread_id%>" data-capability="share" ><use href="#icon-share"></use></svg>
+</H1>
+
+
+<div data-common-share-target="all">
+<h2 data-common-action="copy-next" class="header" >Chat ID <svg class="icon24 js-only"><use  href="#icon-copy-check"></use></svg></h2>
+<div class="grid" style="font-family: monospace;"><%= $thread_id%></div>
+<!--
+<h2>Chat link signed</h2>
+<p><a href="<%= url_for('get_join', thread_id => $thread_id)->query(s => $sign)->to_abs() %>">Full link</a></p>
+-->
+<h2 data-common-action="copy-next" class="header" >Chat as BIP39 words <svg class="icon24 js-only"><use  href="#icon-copy-check"></use></svg></h2>
+
+<div class="grid" style="--max-width: 300px;" ><% for my $phr (@$phrases_words) { %><span><%= $phr =%></span> <% } %></div>
+
+<h2 data-common-action="copy-next" class="header" >Chat as HEX words <svg class="icon24 js-only" ><use  href="#icon-copy-check"></use></svg></h2>
+
+<div class="grid" style="--max-width: 200px;"><% for my $phr (@$phrases_hex) { %><span><%= $phr =%></span> <% } %></div>
+
+<h2 data-common-action="copy-next" class="header">Chat link <svg class="icon24 js-only"><use  href="#icon-copy-check"></use></svg></h2>
+
+<!--div style="font-weight: bold">Direct link to chat</div-->
+<div class="link" style="font-family: monospace;"><%= url_for('get_join', thread_id => $thread_id)->query(s => $sign)->to_abs() %></div>
+
+
+</div>
+<h2 class="header">Chat QR codes</h2>
+
+    <div style="display: grid;
+    grid-template-columns: auto auto;
+    justify-items: center;
+    justify-content: space-between;">
+        <%== $qrcode->plot(url_for('get_join', thread_id => $thread_id)->query(s => $sign)->to_abs()) %>
+        <%== $qrcode->plot(join ' ', @$phrases_words ) %>
+        <div>Link</div>
+        <div>BIP39 words</div>
+    </div>
+<div style="flex: 1;min-height: 1em"></div>
+<div class="footer">
+    Direct links provide the easiest method for inviting others to a chat or securing your own backup access.<br>
+    If copy/paste isn't available, resort to a word list.<br>
+    While HEX strings are more compact, they lack robustness.<br>
+    BIP39 is a recommended way &ndash; the industry-standard mnemonic format originally developed for Bitcoin key backups and safe voice transmission.
+</div>
+
+<!-- MODAL END -->
+</div>

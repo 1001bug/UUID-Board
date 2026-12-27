@@ -1,0 +1,311 @@
+% my $thread_id_sign = signed_thread_id($thread_id);
+<!DOCTYPE html>
+<html
+        data-vapid-key="<%= $vapidPubKey %>"
+        data-timestamp="<%= $timestamp %>"
+        data-thread-id="<%= $thread_id %>"
+        data-last-index="<%= $last_seq_new %>"
+
+        data-user-id="<%= $author_id %>"
+
+        data-thread-name="<%= $thread_name %>"
+        data-title-name="<%= $title %>"
+
+
+        data-is-service-chat="<%= $is_service_chat %>"
+
+
+        data-url-post="<%= url_for('post_actions' => { thread_id => $thread_id , operation => 'message' }) %>"
+        data-url-patch="<%= url_for('post_actions' => { thread_id => $thread_id , operation => 'react' }) %>"
+        data-url-clear="<%= url_for('post_actions' => { thread_id => $thread_id , operation => 'clear' }) %>"
+        data-url-share="<%= url_for('get_join', thread_id => $thread_id)->query(s => $thread_id_sign)->to_abs() %>"
+        data-url-reload="<%= url_for('chat_ui', thread_id => $thread_id) %>"
+        data-url-check="<%= url_for('chat_ui', thread_id => $thread_id) %>"
+        data-url-events="<%= url_for('get_events', thread_id => $thread_id)->to_abs() %>"
+
+        data-audio-size-limit="<%= $audio_size_limit %>"
+        data-audio-length-limit="<%= $audio_length_limit %>"
+        data-image-size-limit="<%= $image_size_limit %>"
+
+
+
+
+        data-csrf-token="<%= csrf_token %>"
+
+
+        class="no-share js-off"
+
+>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<meta http-equiv="cache-control" content="max-age=0" />
+<meta http-equiv="cache-control" content="no-cache" />
+<meta http-equiv="expires" content="0" />
+<meta http-equiv="expires" content="Tue, 01 Jan 1980 1:00:00 GMT" />
+<meta http-equiv="pragma" content="no-cache" />
+<meta name="robots" content="noindex, nofollow">
+<meta name="format-detection" content="telephone=no">
+
+<meta name="color-scheme" content="light dark">
+<!--meta name="apple-mobile-web-app-capable" content="yes"-->
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="theme-color" content="#f8f8ff" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#222222" media="(prefers-color-scheme: dark)">
+
+<link rel="icon" href="<%= url_for_file('icon_32dp.png') %>" sizes="32x32">
+<link rel="icon" href="<%= url_for_file('icon.svg') %>" type="image/svg+xml">
+<link rel="apple-touch-icon" href="<%= url_for_file('icon_180dp.png') %>">
+<meta name="apple-mobile-web-app-title" content="<%= $thread_name %>">
+
+<title><%= $thread_name %> &bull; <%= $title %></title> <!-- &mdash; -->
+<!--link rel="icon" type="image/x-icon" href="<%= url_for_file('board_32dp.png') %>"-->
+<!--link rel="apple-touch-icon" sizes="180x180" href="<%= url_for_file('board_180dp.png') %>"-->
+
+
+
+<script type="module" src="<%= url_for_file('script.js') %>"></script>
+
+
+<link href="<%= url_for_file('style.global.css') %>" rel="stylesheet">
+<link href="<%= url_for_file('style.shared.css') %>" rel="stylesheet">
+<link href="<%= url_for_file('style.chat.css') %>" rel="stylesheet">
+
+% if ($debug_console) {
+<script src="https://unpkg.com/vconsole@latest/dist/vconsole.min.js"></script>
+<script>var vConsole = new window.VConsole();</script>
+% }
+
+
+</head>
+<body class="app">
+    <header class="progress-bar" data-connection="none">
+        <div class="wwl-container">
+            <div class="menu-home">
+                <a href="<%= url_for('get_home') %>" class="msg-btn">
+                    <svg class="icon40 home-icon" ><title>Menu/Home</title><use height="40px" width="40px" href="#icon-home"></use></svg>
+                </a>
+            </div>
+            <div class="chat-title name" data-common-action="swap-text" data-swap-value="• <%= $thread_id %> •">• <%= $thread_name %> •</div>
+
+            <div tabindex="999" class="connection-status">
+                <svg class="js-only" style="opacity: 0;"><title>Connection status</title><use href="#icon-progress-circle-24"></use></svg>
+            </div>
+
+            <!--button style="position: relative" class="connection-status" data-type="default" data-time="0" data-timestamp="">
+                <svg><use href="#icon-conn-good"></use></svg>
+                <svg><use href="#icon-conn-problem"></use></svg>
+                <div style="    transform: translate(50%, 50%);
+    position: absolute;
+    background: lightgray;
+    border-radius: 16px;
+    /* padding: 4px; */
+    bottom: 50%;
+    right: 50%;
+    width: max-content;
+    font-size: x-small;
+    width: 44px;
+    overflow: hidden;
+white-space: nowrap;
+    padding: 0 4px;"></div>
+            </button-->
+        </div>
+
+
+
+    </header>
+<!-- FORM BEGIN -->
+<%= form_for 'post_actions' => { thread_id => $thread_id, operation => 'react' } => (method => 'POST') => begin %>
+<%= csrf_field %>
+    <main class="msg-area" data-authors-number="-1" data-action="none">
+        <%=  include ('messages', messages => $messages) if @$messages  %>
+
+
+
+                    <!-- FLEX MENU BEGIN -->
+            <div class="dropdown-menu <%= 'hide' if $is_service_chat %>"  data-action="dropdown">
+            <ul>
+            <noscript>
+                <li>No JavaScript. Limited functionality</li>
+            </noscript>
+                <li>Message limit <%= $msg_length %> characters</li>
+                <li>Round Robin list of <%= $records_num_limit %> messages</li>
+                <li>Storage time limit <%= $storage_days %> days</li>
+                <li>Accessible by anyone with an URL</li>
+                <li>Messages stored in open text</li>
+
+                <li><a data-common-action="copy-href" class="msg-btn" href="<%= url_for('get_join', thread_id => $thread_id)->query(s => $thread_id_sign)->to_abs() %>" >Direct link <svg class="icon14 js-only" ><use href="#icon-copy-check"></use></svg></a></li><!-- noJS - link, with JS COPY to clipboard-->
+
+                <li><a data-common-action="dialog" class="msg-btn" href="<%= url_for('get_about', thread_id => $thread_id) %>" >Properties <svg class="icon14 js-only" ><use href="#icon-properties"></use></svg></a></li><!-- noJS - link, with JS DIALOG -->
+
+            </ul>
+
+
+                <fieldset data-confirm-text="This action cannot be undone">
+                <button data-action="none" data-confirm-message="Clear all messages?" formaction="<%= url_for('post_actions', thread_id => $thread_id, operation => 'clear') %>"><svg class="icon24" ><use href="#icon-broom"></use></svg> Delete all messages</button>
+                <button data-action="none" data-confirm-message="Lock it for new messages?" formaction="<%= url_for('post_actions', thread_id => $thread_id, operation => 'lock') %>"><svg class="icon24" ><use href="#icon-lock"></use></svg> Permanently lock</button>
+                </fieldset>
+
+
+            <div class="spacer"></div>
+            <div class="pull">
+            <!--svg class="icon24" ><title>Menu</title><use height="24px" width="24px" href="#pull-down"></use></svg-->
+            </div>
+
+            </div>
+            <!-- FLEX MENU END -->
+
+
+
+        <div>
+
+            <div class="formal-warning">
+                %= include 'internal_use'
+            </div>
+
+            <div class="filler">
+                % if ($c->app->mode ne 'production') {
+                <div class="footer dev-info">
+                    <div><%= $c->app->mode %></div>
+
+
+                    <div><%= $self->match->endpoint->name %>: <%= $self->req->url->path %></div>
+                    <div>author_id: <%= $author_id %></div>
+                    <div>thread_id: <%= $thread_id %></div>
+
+                    <div><%= url_for('root_bare')->to_abs() %></div>
+                </div>
+                %}
+            </div>
+        </div>
+        <div class="notification-stack"></div>
+    </main>
+<% end %><!-- FORM END -->
+    <footer class="<%= 'hide' if $is_service_chat %>">
+        <div class="wwl--container">
+            <form class="input-area-form" action="<%= url_for('post_actions' => { thread_id => $thread_id , operation => 'message' }) %>" method="POST" e-nctype="application/x-www-form-urlencoded">
+                <%= csrf_field %>
+                <input type="file" accept="image/png, image/jpeg, image/webp" hidden><!-- NO NAME TO HIDE FROM FormData() -->
+                <button type="submit" hidden name="default-submit"></button>
+                <input hidden name="reply-to" placeholder=" "/>
+                <input name="thread_id" type="hidden" value="<%= $thread_id %>">
+                <div class="input-area">
+
+
+                    <div class="input-forms" data-mode="text">
+                        <!-- form for NON SCRIPT INPUT - remove hide!!!!! set hide for dev time-->
+                        <div class="input-no-script">
+                            <input tabindex="0" required type="text" name="content" maxlength="<%= $msg_length %>" autocomplete="off" placeholder="Message limit <%= $msg_length %> chars" enterkeyhint="Send"/>
+                            <button class="msg-btn" name="msg-send" type="submit"><svg class="icon32 send" ><title>Send</title><use href="#icon-send"></use></svg></button>
+                        </div>
+
+
+                        <div class="msg-reply-block shrink"></div>
+
+                        <div class="roundfield input-text js-only" style="align-items: flex-end">
+                            <textarea class="msg-input-textarea-new" type="text" placeholder="Message" maxlength="<%= $msg_length %>" enterkeyhint="Send"></textarea>
+                            <button class="msg-btn autohide attach-img" name="msg-attach"><svg class="icon32" ><title>Attach image</title><use href="#icon-attach"></use></svg></button>
+                            <button class="msg-btn autohide attach-audio" name="msg-audio"><svg class="icon32" ><title>Record audio</title><use href="#icon-rec-start"></use></svg></button>
+                            <button class="msg-btn autohide extra form-reset" type="reset">Clear</button>
+                            <div class="autohide extra char-counter">0000</div>
+                            <div class="autohide extra char-counter-viz">
+                                <svg height="100%" viewBox="-10 -10 20 20" width="100%" style="overflow: visible">
+                                    <circle cx="0" cy="0" fill="none" r="10" stroke="var(--border-color)" stroke-width="2"></circle>
+                                    <circle
+                                            cx="0"
+                                            cy="0"
+                                            fill="none"
+                                            r="10"
+                                            stroke="var(--stroke-color)"
+                                            stroke-dasharray="0"
+                                            stroke-dashoffset="0"
+                                            stroke-linecap="round"
+                                            stroke-width="2"
+                                            transform="rotate(-90)"
+                                    ></circle>
+                                </svg>
+                            </div>
+                            <button class="msg-btn btn-send autoshow" name="msg-audio"><svg class="icon32 send" ><title>Send</title><use href="#icon-send"></use></svg></button>
+                        </div>
+
+
+                        <div class="roundfield input-audio-rec danger js-only" >
+                            <button class="msg-btn cancel"><svg class="icon32" ><title>Cancel</title><use href="#icon-rec-cancel"></use></svg></button>
+                            <progress class="grow" value="0" max="<%= $audio_length_limit %>"></progress>
+                            <pre class="timer" style="color: var(--text-muted)">00/30s</pre>
+                            <button class="msg-btn stop"><svg class="icon32 danger"><title>Stop</title><use href="#icon-rec-stop"></use></svg></button>
+                        </div>
+
+
+
+                        <div class="roundfield input-audio-play js-only">
+                            <button class="msg-btn cancel2"><svg class="icon32" ><title>Cancel</title><use href="#icon-rec-cancel"></use></svg></button>
+                            <audio class="grow" controls src="" controlslist="nofullscreen nodownload noremoteplayback noplaybackrate"></audio>
+                            <button class="msg-btn autoshow" name="msg-audio"><svg class="icon32 send" ><title>Send</title><use href="#icon-send"></use></svg></button>
+                        </div>
+
+
+
+
+
+
+
+
+
+                        <div class="roundfield input-image attach js-only">
+                            <button class="msg-btn audio cancel"><svg class="icon32" ><title>Cancel</title><use href="#icon-rec-cancel"></use></svg></button>
+                            <img  src="">
+                            <div class="grow limit">File name</div>
+                            <button class="msg-btn autoshow" name="msg-audio" type="submit"><svg class="icon32 send" ><title>Send</title><use href="#icon-send"></use></svg></button>
+                        </div>
+
+
+
+
+
+                    </div>
+
+
+
+
+
+
+
+
+                </div>
+            </form>
+        </div>
+    </footer>
+
+
+
+<!--div class="footer-about" >
+</div-->
+
+
+
+
+
+
+
+%= include 'general_svg'
+</body>
+</html>
+<!--
+"#icon-home"
+"#icon-progress-circle-24"
+"#icon-reply"
+"#icon-check"
+"#icon-thumb-up"
+"#icon-thumb-down"
+"#icon-satisfied"
+"#icon-dissatisfied"
+"#icon-plus-em"
+"#icon-copy-check"
+"#icon-dialog-open"
+"#icon-attach"
+"#icon-rec-start"
+"#icon-send"
+"#icon-rec-cancel"
+"#icon-rec-stop"
+-->

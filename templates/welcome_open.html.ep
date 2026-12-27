@@ -1,0 +1,193 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <meta http-equiv="cache-control" content="max-age=0" />
+  <meta http-equiv="cache-control" content="no-cache" />
+  <meta http-equiv="expires" content="0" />
+  <meta http-equiv="expires" content="Tue, 01 Jan 1980 1:00:00 GMT" />
+  <meta http-equiv="pragma" content="no-cache" />
+  <meta name="robots" content="noindex, nofollow">
+  <meta name="format-detection" content="telephone=no">
+
+  <meta name="color-scheme" content="light dark">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="theme-color" content="#f8f8ff" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#222222" media="(prefers-color-scheme: dark)">
+
+  <link rel="icon" href="<%= url_for_file('icon_32dp.png') %>" sizes="32x32">
+  <link rel="icon" href="<%= url_for_file('icon.svg') %>" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="<%= url_for_file('icon_180dp.png') %>">
+
+  <title>PRIVATE PORTAL • AUTHORIZED ACCESS ONLY</title>
+    <style>
+      a,a:visited {color: inherit; text-decoration: none;}
+      body {
+        font-family: "Barlow", -apple-system, BlinkMacSystemFont, "Segoe UI", "Roboto", "Oxygen", "Ubuntu", "Cantarell", "Fira Sans", "Droid Sans", "Helvetica Neue", sans-serif;
+        font-weight: 400;
+        text-rendering: optimizeLegibility;
+
+        background-color: #f8f8f6;
+        color: #52514e;
+        min-height: 100vh;
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        align-items: center;
+        padding: 0;
+        margin: 0;
+      }
+      .tos {
+        padding: 0 2em;
+        margin-top: 1rem;
+        align-items: center;
+        color: #797979;
+        font-size: small;
+        t-ext-transform: uppercase;
+        line-height: 1;
+      }
+      .tos a {
+        text-decoration: underline dotted;
+      }
+      .copy-error-codes svg {
+        width:14px;
+        height:14px;
+      }
+      .copied svg {
+        --cpy-opacity: 0;
+        --chk-opacity: 1;
+        color: darkgreen;
+      }
+      form {
+        display: contents;
+      }
+
+
+
+
+      .box {
+        width: 100%;
+        max-width: 480px;
+        text-align: center;
+        padding: 2rem 0;
+
+      }
+      .inner-box {
+        background: #f8fafc;
+        border: 0.5px solid #52514e;;
+        border-radius: 12px;
+        padding: 0.8rem;
+        margin: 0.8rem;
+        text-align: left;
+      }
+
+      button {
+        background: #0b0b0b;
+        color: #f8f8f6;
+      }
+      @media (prefers-color-scheme: dark) {
+        body {
+          background-color: #222222;
+          color: #e0e0e0;
+        }
+        button {
+          background-color: #f8f8f6;
+        }
+        .inner-box {
+          background: #1e1e1e;
+        }
+        .copy-error-codes {
+          color: #797979;
+        }
+        textarea, input, button {
+          color: #e0e0e0;
+          background-color: #121212;
+          outline: none;
+          border: none;
+        }
+      }
+    </style>
+  </head>
+  <body><%= form_for 'post_welcome' => (method => 'POST', class => 'frm') => begin %>
+
+  <div style="" class="box">
+    <div style="font-size: 56px; font-weight: 500; color: #898781; letter-spacing: 4px;">Sign in</div>
+    <p style="font-size: 16px;  margin: 4px 0 1.5rem;"></p>
+
+    <div style="" class="inner-box">
+      <p style="font-weight: 500; font-size: 15px; margin: 0 0 4px;">Prove your eligibility</p>
+      <p style="font-size: 13px; color: #797979; margin: 0 0 1rem;">To become a new user, you will need permission and a secret phrase from the owner.</p>
+
+      <label style="font-size: 13px;  display: block; margin-bottom: 4px;">Secret</label>
+      <input name="secret" enterkeyhint="Send" autocomplete="off" type="text" placeholder="(required)" autocapitalize="none" auto required style="padding: 4px;width: 100%; margin-bottom: 12px;" />
+
+      <label style="font-size: 13px;  display: block; margin-bottom: 4px;">Optional settings</label>
+      <textarea enterkeyhint="Send" autocomplete="off" autocapitalize="none" name="config" rows="4" type="text" placeholder="(optional)" style="padding: 4px;width: 100%; margin-bottom: 12px;"><%= flash 'data' %></textarea>
+
+      <button type="submit" style="width: 100%; border: none;padding: 1em;">
+        <%= (flash 'message') ? flash 'message' : 'Send' %>
+      </button>
+% if (flash 'message') {
+      <input type="hidden" name="time" value="<%= iso_time(time()); %>">
+      <input type="hidden" name="requested_url" value="<%= url_for('root_bare') . $self->req->url %>">
+      <input type="hidden" name="request_id" value="<%= get_random_uuid() %>">
+      <input type="hidden" name="addr" value="<%= $c->tx->remote_address // 'empty IP address string'%>">
+      <input type="hidden" name="ua" value="<%= $c->req->headers->user_agent // 'empty browser user-agent string' %>">
+
+
+      <div style="padding-top: 6px;color: #797979;font-size: small;display:grid;grid-template-columns: auto 1fr;    gap: 2px 8px;">
+        <div style="grid-column: span 2;">Report includes:</div>
+        <div>Time:</div><div><%= iso_time(time()); %></div>
+        <div>Url:</div><div><%= url_for('root_bare') . $self->req->url %></div>
+        <div>Request Id:</div><div><%= get_random_uuid() %></div>
+        <div>User Agent:</div><div style="cursor: pointer" data-swap="<%= $c->req->headers->user_agent // 'empty browser user-agent string' %>"><em>Click to reveal</em></div>
+        <div>IP address:</div><div style="cursor: pointer" data-swap="<%= $c->tx->remote_address // 'empty IP address string'%>"><em>Click to reveal</em></div>
+      </div>
+%}
+    </div>
+
+    <div class="tos" >
+%= include 'internal_use'
+    </div>
+
+      <a style="display: flex; gap: 8px; justify-content: center; margin-top: 1rem;    align-items: center;" href="<%= url_for('root_bare')%>">Powered by <img src="<%= url_for_file('/favicon.ico') %>"> Mojolicious</a>
+
+  </div>
+  <!-- FORM END -->
+  <% end %>
+  <svg style="display: none;" xmlns="http://www.w3.org/2000/svg">
+    <symbol id="icon-copy-check" viewBox="0 -960 960 960"  fill="currentColor">
+      <path style="opacity: var(--cpy-opacity, 1); transition: opacity 0.2s ease, visibility 0.2s ease;"
+              d="M360-240q-33 0-56.5-23.5T280-320v-480q0-33 23.5-56.5T360-880h360q33 0 56.5 23.5T800-800v480q0 33-23.5 56.5T720-240H360Zm0-80h360v-480H360v480ZM200-80q-33 0-56.5-23.5T120-160v-560h80v560h440v80H200Zm160-240v-480 480Z"/>
+      <path style="opacity: var(--chk-opacity, 0); transition: opacity 0.2s ease, visibility 0.2s ease;" d="M382-240 154-468l57-57 171 171 367-367 57 57-424 424Z"/>
+    </symbol>
+  </svg>
+  </body>
+<script>
+  document.querySelectorAll('div[data-swap]').forEach((elm) => {
+    elm.addEventListener('click', (e) => {
+      e.currentTarget.innerText = e.currentTarget.dataset.swap;
+    })
+  });
+  document.querySelector('.copy-error-codes')?.addEventListener('click', (e) => {
+    e.preventDefault();
+
+    //if not just clicked but text selected - no not COPY
+    if (!window.getSelection().isCollapsed) {
+      return;
+    }
+    const target = e.currentTarget;
+
+    target.classList.add('copied');
+    setTimeout(() => {target.classList.remove('copied');}, 1000);
+
+    const text = target.innerText;
+    console.log(`Copy : ${text}`);
+    navigator.clipboard.writeText(text).then(() => {
+      console.log('Copied to clipboard!');
+      //showNotification('Copied to clipboard!');
+    });
+  })
+</script>
+</html>

@@ -1,0 +1,51 @@
+html, body {
+    overscroll-behavior-y: none;
+}
+html, body, header, main, footer {
+    width: 100%;
+}
+a {
+    text-decoration: underline dotted;
+    text-underline-offset: 0.14em;
+    color: inherit;
+    -webkit-touch-callout: none;
+}
+a:visited {
+    color: inherit;
+}
+header {
+    position: sticky;
+    top: 0;
+    width: 100%;
+    padding: 6px;
+    padding-top: calc(6px + env(safe-area-inset-top));
+    background: var(--bg-header);
+    border-bottom: 1px solid var(--border-color);
+    box-shadow: rgba(0, 0, 0, 0.14) 0px 2px 4px 0px;
+    max-width: unset;
+}
+header > * {
+    margin: auto;
+}
+main, footer {
+    padding: 16px;
+}
+.wide-container {
+    max-width: 600px;
+    min-width: 300px;
+    margin: auto;
+}
+
+footer {
+    font-size: x-small;
+    color: var(--text-muted);;
+    text-align: justify;
+    text-transform: uppercase;
+    line-height: 1;
+}
+
+.header-dup {
+    display: none;
+    font-size: xxx-large;
+    text-align: center;
+}

@@ -1,0 +1,5 @@
+This system is for authorized internal use only. Unauthorized access is prohibited.
+If you are not a member of the organization, please exit this page immediately.
+% unless (session 'display') {
+By continued use of the portal I imply acceptance of the current <a href="<%= url_for('get_tos') %>">Terms of Service</a> and <a href="<%= url_for('get_tos') %>">Privacy Policy</a>.
+%}

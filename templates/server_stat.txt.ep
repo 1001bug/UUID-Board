@@ -1,0 +1,14 @@
+*CLEANUP TASK*
+Cutoff time: *<%= $timestamp %>*
+Deleted rows: *<%= $rows1 %>* + *<%= $rows2 %>*
+Uniq threads: *<%= $total %>*
+
+_Statistics:_
+% if (@$threads) {
+  % for my $thd (@$threads) {
+<%= substr($thd->{thread},0,8) %>:   *<%= $thd->{cnt} %>*
+  %}
+<%= '...' if $more %>
+%} else {
+_Database is empty..._
+%}

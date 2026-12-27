@@ -1,0 +1,15 @@
+% my $thread_id_sign = signed_thread_id($thread_id);
+% my $url = url_for('get_join', thread_id => $thread_id)->query(s => $thread_id_sign)->to_abs();
+<h2>New thread created</h2>
+<h1><%= $title %></h1>
+Author ID: <%= $author_id %><br><br>
+Author name: <%= $nickname // '(noname)'%><br><br>
+Thread ID: <%= $thread_id %><br><br><br>
+
+<a href="<%= $url %>">Direct link</a><br>
+<span style="font-size:small;color:gray"><%= $url %></span>
+
+<br>
+<br>
+<hr>
+<span style="font-size:small;color:gray"><%= $timestamp %>

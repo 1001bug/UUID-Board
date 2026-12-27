@@ -1,0 +1,461 @@
+<!DOCTYPE html>
+<html
+        lang=""
+        data-title-name="<%= $title %>"
+        data-url-home="<%= url_for('get_home') %>"
+        data-url-word-list="<%= url_for('post_home') %>"
+        data-url-events="<%= url_for('get_events')->to_abs() %>"
+
+        data-csrf-token="<%= csrf_token %>"
+
+        class="no-share js-off"><!-- "js-off" hides js required controls, on DOMContentLoaded replaced with "js-on" -->
+<head>
+
+
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
+    <meta http-equiv="cache-control" content="max-age=0"/>
+    <meta http-equiv="cache-control" content="no-cache"/>
+    <meta http-equiv="expires" content="0"/>
+    <meta http-equiv="expires" content="Tue, 01 Jan 1980 1:00:00 GMT"/>
+    <meta http-equiv="pragma" content="no-cache"/>
+    <meta name="robots" content="noindex, nofollow">
+
+    <meta name="format-detection" content="telephone=no">
+
+    <meta name="color-scheme" content="light dark">
+    <!--meta name="apple-mobile-web-app-capable" content="yes"-->
+    <meta name="apple-mobile-web-app-status-bar-style" content="default">
+    <meta name="theme-color" content="#f8f8ff" media="(prefers-color-scheme: light)">
+    <meta name="theme-color" content="#222222" media="(prefers-color-scheme: dark)">
+
+    <link rel="icon" href="<%= url_for_file('icon_32dp.png') %>" sizes="32x32">
+    <link rel="icon" href="<%= url_for_file('icon.svg') %>" type="image/svg+xml">
+    <link rel="apple-touch-icon" href="<%= url_for_file('icon_180dp.png') %>">
+
+
+
+
+    <meta name="apple-mobile-web-app-title" content="<%= $title %>">
+
+
+
+    <!--title>PRIVATE PORTAL - AUTHORIZED ACCESS ONLY</title -->
+    <title><%= $home %> &bull; <%= $title %></title> <!-- &mdash; -->
+
+    <script type="module" src="<%= url_for_file('home.js') %>"></script>
+
+
+
+    <link href="<%= url_for_file('style.global.css') %>" rel="stylesheet">
+    <link href="<%= url_for_file('style.shared.css') %>" rel="stylesheet">
+    <link href="<%= url_for_file('style.home.css') %>" rel="stylesheet">
+
+
+<style>
+    header.top {
+        position: sticky;
+        top: 0;
+        width: 100%;
+        padding: 6px;
+        padding-top: calc(6px + env(safe-area-inset-top));
+        background: var(--bg-header);
+        border-bottom: 1px solid var(--border-color);
+        box-shadow: rgba(0, 0, 0, 0.14) 0px 2px 4px 0px;
+
+        max-width: unset;
+        z-index: 999;
+
+    }
+    header.top > div {
+        margin: 0 auto;
+        max-width: 600px;
+        min-width: 300px;
+
+        position: relative;
+        width: 100%;
+    }
+    header.top .icon {
+        position: absolute;
+        top: 0;
+        left: 0;
+        width: 50px;
+        height: 50px;
+        min-width: unset;
+        min-height: unset;
+    }
+    header.top .icon svg {
+        width: 34px;
+        height: 34px;
+    }
+
+    header.top svg {
+        display: block;
+    }
+    header.top .icon {
+        border: 2px solid var(--border-color);
+        border-radius: 999px;
+        padding: 6px;
+        background-color: var(--bg-color2);
+        color: hsl(var(--hue, 0), var(--sat), var(--lgt));
+    }
+
+    header.top-links {
+        display: flex;
+        flex-direction: row;
+        flex-wrap: nowrap;
+        scrollbar-width: none;
+        overflow-x: auto;
+        overflow-y: hidden;
+        gap: 1em;
+        max-width: 600px;
+        width: 100%;
+        -webkit-overflow-scrolling: touch;
+        flex-shrink: 0;
+        scroll-snap-type: x mandatory;
+    }
+    header.top-links::-webkit-scrollbar {
+        display: none;
+    }
+    header.top-links > div {
+        padding: 8px 16px;
+        background: lightgray;
+        border-radius: 16px;
+        white-space: nowrap;
+        scroll-snap-align: start;
+    }
+    header.top-links > div:last-child {
+        margin--left: auto;
+        margin--right: 30px;
+        position: sticky;
+        right: 0;
+        background: linear-gradient(to right, transparent, var(--bg-color));
+        border-radius: 0;
+        width: 40px;
+        color: var(--bg-color);
+        font-size: large;
+        font-weight: bold;
+    }
+/*
+    header.top-links::after {
+        content: '→';
+        position: absolute;
+        right: 0;
+        top: 0;
+        bottom: 0;
+        width: 40px;
+        background: linear-gradient(to right, transparent, #f8f9fa 60%);
+        display: flex;
+        align-items: center;
+        justify-content: flex-end;
+        padding-right: 10px;
+        pointer-events: none;
+        color: #888;
+    }
+
+    @media (min-width: 600px) {
+        header.top-links {
+            display: none;
+        }
+    }
+*/
+
+    /*
+    @starting-style {
+        dialog.side-menu[open] {
+            translate: -100% 0;
+        }
+
+        dialog.side-menu[open]::backdrop {
+            opacity: 0;
+        }
+    }
+    .side-menu {
+        margin: 0;
+        top: 0;
+        left: 0;
+        height: 100dvh;
+        max-height: 100dvh;
+        width: 280px;
+        border: none;
+        background: var(--bg-header);
+
+        translate: -100% 0;
+        transition: translate 0.3s ease, display 0.3s ease allow-discrete;
+
+        border-radius: 0;
+    }
+    .side-menu[open] {
+        translate: 0 0;
+    }
+    .side-menu::backdrop {
+        background: rgba(0, 0, 0, 0.5);
+        opacity: 0;
+        transition: opacity 0.3s ease, display 0.3s ease allow-discrete;
+        backdrop--filter: blur(4px);
+
+    }
+    .side-menu[open]::backdrop {
+        opacity: 1;
+    }
+*/
+
+
+
+
+    .pop-menu-wrap {
+        position: fixed;
+        top: 0;
+        left: 0;
+    }
+
+    .pop-menu-wrap.open {
+        t-ranslate: 0 0;
+        width: 100%;
+        height: 100%;
+        display: block;
+        max-width: unset;
+        --backdrop-filter: brightness(0.5);
+        ---webkit-backdrop-filter: brightness(0.5);
+    }
+    .pop-menu-wrap.open .menu0 {
+        background: var(--bg-color);
+        padding: 20px;
+        padding-top: 12px;
+        max-width: 300px;
+        border-right: 1px solid var(--border-color);
+        border-bottom: 1px solid var(--border-color);
+        box-shadow: var(--border-color) 2px 6px 9px 0px;
+        background: var(--bg-header);
+    }
+
+
+
+
+
+    @media (max-width: 600px) {
+        html.js-on .pop-menu-wrap:not(.open) .menu0 {
+            display: none;
+        }
+    }
+    @media (min-width: 601px) {
+        header.top div.icon {
+            display: none;
+        }
+    }
+
+    body:has(.frm-menu0.open) header.top .icon {
+        color: var(--text-color);
+    }
+
+
+    header .connection-status svg {
+        width: 40px;
+        height: 40px;
+    }
+    header .connection-status {
+        width: 40px;
+        height: 40px;
+        outline: none;
+        border: none;
+        background: none;
+        color: inherit;
+        font-family: inherit;
+        font-size: inherit;
+        cursor: pointer;
+        padding: 0;
+        color: var(--border-color);
+
+        position: absolute;
+        right: 0;
+        top: 5px;
+        overflow: hidden;
+    }
+
+
+    header.top:not([data-connection="sse"]) .logo svg {
+        color: #999;
+    }
+
+
+
+
+
+
+</style>
+
+</head>
+%# some globals
+% my ($sat, $lgt, $hue, $icn) =  author_bytes($author_id);
+<body>
+<div class="notification-stack" style="left:unset;transform:unset;right: 8px; bottom: 8px; z-index: 999"></div>
+<header class="top progress-bar" style="--hue: <%= $hue %>;--sat: <%= $sat %>%;--lgt: <%= $lgt %>%;">
+    <div>
+        <div class="logo"><%= link_to url_for('get_home') => begin %><%== app->static->file('logo.svg')->slurp %><% end %></div>
+        <div class="icon js-only pop-menu">
+            %= include 'auto_icons',  n => $icn
+        </div>
+        <div class="connection-status" >
+            <svg class="js-only" style="opacity: 0;"><title>Connection status</title><use href="#icon-progress-circle-24"></use></svg>
+        </div>
+    </div>
+</header>
+<main>
+<div class="menu"><!-- two side menu -->
+
+
+
+    <div class="menu3" data-action="none">
+
+
+%= include 'home_history', history => $history
+
+
+
+        </div><!-- NEW MENU END -->
+
+
+
+
+<%= form_for post_home => (method => 'POST', class => 'frm-menu0 pop-menu-wrap' ) => begin %><%= csrf_field %>
+    <div class="menu0" style="--hue: <%= $hue %>;--sat: <%= $sat %>%;--lgt: <%= $lgt %>%;">
+        <div class="row " >
+            <div class="icon author_color">
+                %= include 'auto_icons',  n => $icn
+            </div>
+            <div class="data">
+                <div class="title">
+                    <span class=" ">Nickname</span>
+                    <span class="small">Save</span>
+                </div>
+                <div class="description">
+                    <input enterkeyhint="Done" inputmode="text" type="text" name="nickname" placeholder="Set your nickname" value="<%= $nickname if defined ($nickname) && $nickname ne $author_id  %>" maxlength="<%= $rename_length %>"/>
+                </div>
+            </div>
+            <div class="action">
+                <button class="msg-btn" type="submit" name="save-nickname" value="save-nickname"><svg class="icon24"><use href="#icon-save-as"></use></svg></button>
+            </div>
+        </div>
+
+        <div class="row " >
+            <div class="icon">
+                <svg ><use href="#icon-id"></use></svg>
+            </div>
+            <div class="data">
+                <div class="title">
+                    <span class=" " >ID</span>
+                    <span class="small">Reset</span>
+                </div>
+                <div class="description"><%= $author_id %></div>
+            </div>
+            <div class="action">
+                <button class="msg-btn" type="submit" name="reset-id" value="Reset ID" data-confirm-text="Are you sure?"><svg class="icon24"><use href="#icon-reset-id"></use></svg></button>
+            </div>
+        </div>
+
+
+        <button class="row" type="submit" name="random-chat" value="random-chat" >
+            <div class="icon ">
+                <svg ><use href="#icon-random"></use></svg>
+            </div>
+            <div class="data">
+                <div class="title">
+                    <span class=" ">New random chat</span>
+                    <span class="small"></span>
+                </div>
+                <div class="description">Create new empty chat</div>
+            </div>
+            <div class="action"></div>
+        </button>
+
+        <button class="row" type="submit" name="service-chat" value="service-chat">
+            <div class="icon " >
+                <svg ><use href="#icon-srv-new"></use></svg>
+            </div>
+            <div class="data">
+                <div class="title">
+                    <span class=" "><%= $srv_title %></span>
+                    <span class="small"></span>
+                </div>
+                <div class="description">System events</div>
+            </div>
+            <div class="action"></div>
+        </button>
+
+        <button class="row" type="submit" name="export-all" value="export-all">
+            <div class="icon ">
+                <svg ><use href="#icon-share-new"></use></svg>
+            </div>
+            <div class="data">
+                <div class="title">
+                    <span class=" " >Export all</span>
+                    <span class="small"></span>
+                </div>
+                <div class="description">Full config for backup</div>
+            </div>
+            <div class="action"></div>
+        </button>
+
+        <a class="row" href="<%= url_for('get_help') %>" data-common-action="dialog">
+            <div class="icon ">
+                <svg ><use href="#icon-help-circle"></use></svg>
+            </div>
+            <div class="data">
+                <div class="title">
+                    <span class=" " >Mini help</span>
+                    <span class="small"></span>
+                </div>
+                <div class="description">Description and more</div>
+            </div>
+            <div class="action"></div>
+        </a>
+
+
+
+        <button class="row danger" type="submit" name="reset-all" value="Reset ALL" data-confirm-text="This action cannot be undone">
+            <div class="icon ">
+                <svg ><use href="#icon-panic"></use></svg>
+            </div>
+            <div class="data">
+                <div class="title">
+                    <span class=" ">Panic</span>
+                    <span class="small"></span>
+                </div>
+                <div class="description">Reset all and leave</div>
+            </div>
+            <div class="action"></div>
+        </button>
+
+    </div><!-- home menu: new, name, id, reset -->
+<% end %>
+
+
+</div> <!-- two side menu END -->
+
+<%= form_for post_home => (method => 'POST', class => 'import') => begin %>
+<%= csrf_field %>
+<div class="more-block">
+    <details class="import" <%= 'open' if flash('message') %> class="">
+        <summary>
+            <svg class="icon24"><use href="#icon-import"></use></svg>
+            <div>Import config</div>
+            <div class="candidates"></div>
+        </summary>
+        <div>
+            <textarea r-equired autocapitalize="none" style="padding: 4px; margin: 4px" name="import" rows="3" placeholder="Chat backup as BIP39 or HEX wordlist, chat link, signed author id backup"><%= flash('data') // '' =%></textarea>
+            <button style="padding: 4px; margin: 4px" type="submit" class="">Import</button>
+            <div class="error-message"><%= flash('message') // '' =%></div>
+        </div>
+    </details>
+</div>
+<% end %>
+</main>
+<footer class="ios-keyboard-spacer">
+    <div class="formal-warning">
+        %= include 'internal_use'
+    </div>
+</footer>
+<!--div class="ios-keyboard-spacer"></div-->
+%= include 'general_svg'
+</body>
+</html>

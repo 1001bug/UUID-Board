@@ -1,0 +1,25 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="utf-8">
+    <title><%= $title %></title>
+
+    <!-- Open Graph -->
+    <meta property="og:title"       content="<%= $title %> • <%= $thread_id_cut%>">
+    <meta property="og:description" content="Link to share">
+    <meta property="og:image"       content="<%= url_for_file('icon_32dp.png') %>">
+    <meta property="og:url"         content="<%= $page_url %>">
+    <meta property="og:type"        content="website">
+
+    <!-- Twitter Card -->
+    <meta name="twitter:card"        content="summary_large_image">
+    <meta name="twitter:title"       content="<%= $title %> • <%= $thread_id_cut%>">
+    <meta name="twitter:description" content="Link to share">
+    <meta name="twitter:image"       content="<%= url_for_file('icon_32dp.png') %>">
+</head>
+<body>
+<h1><%= $title %> • <%= $thread_id_cut%></h1>
+<p>Link to share</p>
+<p><a href="<%= $page_url %>"><%= $page_url %></a></p>
+</body>
+</html>

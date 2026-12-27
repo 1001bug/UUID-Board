@@ -1,0 +1,101 @@
+<style>
+    .thread_id, .author_id, .url {
+        font-family: monospace;
+        overflow-wrap: anywhere;
+    }
+    .thread_id {
+        text-transform: uppercase;
+        font-weight: bold;
+    }
+
+
+    .thread_id:after, .author_id:after, .url:after, .name::after {
+        margin-left: 1em;
+        font-size: x-small;
+        font-weight: 400;
+        background-color: darkgray;
+        padding: 3px;
+        border-radius: 99px;
+        vertical-align: super;
+    }
+
+    .thread_id:after {
+        content: 'id';
+    }
+    .author_id:after {
+        content: 'ID';
+    }
+    .url:after {
+        content: 'URL';
+    }
+    .name:after {
+        content: 'name';
+        vertical-align: middle;
+    }
+
+
+    .name:empty {
+        display: none;
+    }
+    .words {
+        display: grid;
+        grid-template-columns: auto auto auto auto;
+        max-width: 30em;
+        gap: 0.5em;
+        flex-flow: row wrap;
+        align-self: center;
+        font-family: monospace;
+        text-transform: uppercase;
+        margin-left: 2em;
+        margin-top: 0.7em;
+    }
+    .main-header {
+    }
+    .actions {
+        display: flex;
+        justify-content: flex-end;
+        gap: 8px;
+    }
+    </style>
+<div class="actions js-only">
+    <button onclick="copyText()">Copy as text</button>
+    <button onclick="copyJson()">Copy as JSON</button>
+</div>
+<h1 class="main-header">Export all</h1>
+<div class="footer">
+    Direct links provide the easiest method for inviting others to a chat or securing your own backup access.<br>
+    BIP39 word list is a recommended way for safe voice transmission &ndash; the industry-standard mnemonic format originally developed for Bitcoin key backups.<br>
+    Signed author ID is a way to restore user icon and messages left-right alignment in the chat room.
+</div>
+<div id="toExport">
+<h2>Author ID</h2>
+<p class="author_id"><%= $author_id_signed %></p>
+
+<h2>Threads</h2>
+% for my $thread (@$sorted_thread_list) {
+<dl>
+    <dt class="thread_id"><%= $thread->{thread_id} %></dt><% if (defined $thread->{name}) { %>
+    <dt class="name"><%= $thread->{name} %></dt><%} %>
+    <dt class="url"><%= url_for('get_join', thread_id => $thread->{thread_id})->query(s => $thread->{thread_id_sign})->to_abs() %></dt>
+    <dd class="words"><% for my $phr (@{$thread->{words}}) { %><span><%= $phr =%></span> <% } %></dd>
+</dl>
+% } #foreach
+</div>
+
+<script>
+    const data = <%== $json_data %>;
+
+    function copyText() {
+        const text = document.getElementById('toExport').textContent;
+        //const text = document.getElementById('toExport').innerText;
+        navigator.clipboard.writeText(text).then(() => {
+            console.log('Content copied to clipboard!');
+        });
+    }
+    function copyJson() {
+        const text = JSON.stringify(data, null, 2);
+        navigator.clipboard.writeText(text).then(() => {
+            console.log('JSON copied to clipboard!');
+        });
+    }
+</script>

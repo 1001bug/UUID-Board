@@ -1,0 +1,147 @@
+
+*[data-common-action] {
+    cursor: pointer;
+}
+
+
+.copied svg.icon14, .copied svg.icon24 {
+    --cpy-opacity: 0;
+    --chk-opacity: 1;
+    color: darkgreen;
+}
+
+
+svg.icon14 {
+    width:14px;
+    height:14px;
+    display: inline-block;
+}
+
+svg.icon24 {
+    width:24px;
+    height:24px;
+    display: block;
+}
+
+svg.icon32 {
+    width:32px;
+    height:32px;
+    display: block;
+}
+
+svg.icon40 {
+    width:40px;
+    height:40px;
+    display: block;
+}
+
+svg.icon48 {
+    width:48px;
+    height:48px;
+    display: block;
+}
+
+
+/* notification */
+
+.notification-stack {
+    display: flex;
+    flex-direction: column;
+    position: absolute;
+    left: 50%;
+    transform: translate(-50%, 8px);
+    gap: 4px;
+}
+.notification-stack > div {
+    z-index: 1;
+    o-pacity: 0;
+    t-ransition: opacity .6s;
+    p-adding: 20px;
+    cursor: pointer;
+    overflow: hidden;
+    animation: expand .6s ease-in 0s both;
+}
+
+.notification-stack > div > div {
+    background-color: #555;
+    color: #fff;
+    text-align: center;
+    border-radius: 12px;
+    font-size: large;
+    text-wrap: nowrap;
+    white-space: nowrap;
+    transform-origin: bottom;
+    padding: 20px;
+    animation: unfold .6s ease-in 0s both;
+}
+
+.notification-stack > div.exiting {
+    animation: collapse 0.4s ease-in both;
+}
+.notification-stack > div.exiting > div {
+    animation: fold 0.4s ease-in both;
+    transform-origin: bottom;
+}
+
+.notification-stack > div.danger > div {
+    background-color: var(--danger);
+}
+
+@keyframes expand {
+    0%  { max-height: 0; }
+    100% { max-height: 70px;}
+}
+@keyframes unfold {
+    0% {
+        opacity: 0;
+        transform: scale(0.1);
+        max-height: 0;
+    }
+    100% {
+        opacity: 1;
+        transform: scale(1);
+        max-height: 999px;
+    }
+}
+@keyframes collapse {
+    0%   { max-height: 300px; margin-bottom: 12px; }
+    100% { max-height: 0; margin-bottom: 0; }
+}
+@keyframes fold {
+    0%   { opacity: 1; transform: scale(1); }
+    100% { opacity: 0; transform: scale(0.1); }
+}
+
+
+
+dialog.shared {
+    border: none;
+    border-radius: 12px;
+    padding: 16px;
+    max-width: 480px;
+    width: 100%;
+    max-height: 90vh;
+    margin: auto;
+}
+
+dialog.shared::backdrop {
+    background: rgba(0, 0, 0, 0.35);
+    backdrop-filter: blur(4px);
+    -webkit-backdrop-filter: blur(4px);
+}
+
+dialog.shared form.dialog-close button {
+    position: absolute;
+    right: 0;
+    top: 0;
+    margin: 0.5em;
+    background: no-repeat;
+    outline: none;
+    border: none;
+    cursor: pointer;
+    border-radius: 999px;
+    padding: 4px;
+}
+dialog.shared form.dialog-close button:hover {
+background: var(--bg-header);
+}

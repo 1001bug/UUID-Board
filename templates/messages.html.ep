@@ -1,0 +1,115 @@
+%######################## my $prev_epoch = 0; better to move to JS
+% for my $m (@$messages) {
+% my ($sat, $lgt, $hue, $icn) =  author_bytes($m->{author_id});
+% #count active emoji
+%######################## my $compact = abs($m->{epoch} - $prev_epoch) > 60 ? 0 : 1;
+%######################## $prev_epoch = $m->{epoch};
+%######################## <%= 'compact' if $compact %>
+% my $actions_pp = grep {$_ > 0} ($m->{action_check}, $m->{action_up}, $m->{action_down}, $m->{action_sat}, $m->{action_dissat});
+% my $actions_rolled = grep {$_ < 1} ($m->{action_check}, $m->{action_up}, $m->{action_down}, $m->{action_sat}, $m->{action_dissat});
+
+
+
+
+
+<!-- div class="msg-container"-->
+<div class="msg <%= $m->{side} %> <%= 'msg-unread' if $m->{seq} > $last_seq %> <%= 'has-media' if $m->{media_type} %> "
+
+     data-index="<%= $m->{seq} %>"
+     data-in-reply-to="<%= $m->{reply_to} %>"
+     data-actions-pp="<%= $actions_pp %>"
+     data-actions-rolled="<%= $actions_rolled %>"
+     data-media-type="<%= $m->{media_type} %>"
+     style="--hue: <%= $hue %>;--sat: <%= $sat %>%;--lgt: <%= $lgt %>%;"
+    id="message-<%= $m->{seq} %>">
+
+<div class="msg-author  compact" data-author="<%= $m->{author_id} %>" title="<%= $m->{author_id} %>">
+    %= include 'auto_icons',  n => $icn
+    <span><%= $m->{nickname} ? $m->{nickname} . ' • ' . substr($m->{author_id},0,3) :  substr($m->{author_id},0,5) =%></span>
+</div>
+% if (defined $m->{reply_to}) {
+% if (defined $m->{reply_media_type}) {
+<div class="msg-reply" data-action="scroll-to" data-reply-media-type="<%= $m->{reply_media_type} %>" data-in-reply-to="<%= $m->{reply_to} %>">
+    <div><% if ($m->{reply_media_type} == 1) {%><img loading="lazy" src="<%= url_for('get_media_image', thread_id => $thread_id, seq_id => $m->{reply_to}) %>"/><% } elsif ($m->{reply_media_type} == 2) {%><svg class="icon40"><use href="#icon-media-type-2"></use></svg><%}%></div>
+    <div>
+        <div class="msg-reply-author">From:&nbsp;<%= $m->{reply_nickname} ? $m->{reply_nickname} . ' • ' . substr($m->{reply_author_id},0,3) :  substr($m->{reply_author_id},0,5) =%></div>
+        <div class="msg-reply-text"><%= $m->{reply_media_type} ? 'Media' : $m->{reply_content} =%></div>
+    </div>
+</div>
+% } else { # LOST MSG - reply_media_type not defined
+<div class="msg-reply" data-in-reply-to="">
+    <div></div>
+    <div>
+        <div class="msg-reply-author">From unknown</div>
+        <div class="msg-reply-text">The message is lost</div>
+    </div>
+</div>
+% } # else LOST MSG
+% } # reply_to
+
+% if( $m->{media}) {
+% if ($m->{media_type} == 1 ) {
+<!--div class="media">
+<img style="width: 0; min-width: 100%; height: auto; border-bottom: 1px solid var(--border-color);object-fit: scale-down;" data-action="image-zoom"  loading="lazy" src="<%= url_for('get_media_image', thread_id => $thread_id, seq_id => $m->{seq}) %>"/>
+</div-->
+<img class="media" data-action="image-zoom"  loading="lazy" src="<%= url_for('get_media_image', thread_id => $thread_id, seq_id => $m->{seq}) %>"/>
+% } else {
+<div class="audio">
+    <audio controls loading="lazy" preload="none" p-reload="metadata" controlslist="nofullscreen nodownload noremoteplayback noplaybackrate">
+        <source src="<%= url_for('get_media_audio', thread_id => $thread_id, seq_id => $m->{seq}) %>" type="audio/webm">
+        <a hre="<%= url_for('get_media_audio', thread_id => $thread_id, seq_id => $m->{seq}) %>">No support for WebM audio</a>>
+    </audio>
+</div>
+%}
+%} #media
+
+% if ($m->{content}) {
+<div tabindex="<%= $m->{seq} + 1 %>" class="content <%= 'select-all' if $m->{side} eq 'left' %>"><%= $m->{content} =%></div>
+% } #content
+
+
+% if ($thread_id ne $srv_thread_id && ($m->{side} eq 'left' || $actions_pp)) {
+<div class="msg-actions new   <%= 'rolled' if $actions_rolled > 1 %>">
+    % if ($m->{side} eq 'left' ) {
+    <div class="msg-action js-only" data-action="reply">
+        <svg class="icon24" ><use href="#icon-reply"></use></svg>
+        <div></div>
+    </div>
+    %}
+    <button name="reaction" value='{"i":<%= $m->{seq} %>,"a": "check", "c": 1}' class="msg-action <%= 'optional' if $m->{side} ne 'left'%>" data-action="check" data-count="<%= $m->{action_check} %>">
+        <svg class="icon24" ><use href="#icon-check"></use></svg>
+        <div><%= $m->{action_check}  || '' %></div>
+    </button>
+
+    <button name="reaction" value='{"i":<%= $m->{seq} %>,"a":"thumb-up","c":1}' class="msg-action optional" data-action="thumb-up" data-count="<%= $m->{action_up} %>">
+        <svg class="icon24" ><use href="#icon-thumb-up"></use></svg>
+        <div><%= $m->{action_up}  || '' %></div>
+    </button>
+    <button name="reaction" value='{"i":<%= $m->{seq} %>,"a":"thumb-down","c":1}' class="msg-action optional" data-action="thumb-down" data-count="<%= $m->{action_down} %>">
+        <svg class="icon24" ><use href="#icon-thumb-down"></use></svg>
+        <div><%= $m->{action_down}  || '' %></div>
+    </button>
+    <button name="reaction" value='{"i":<%= $m->{seq} %>,"a":"satisfied","c":1}' class="msg-action optional" data-action="satisfied"  data-count="<%= $m->{action_sat} %>">
+        <svg class="icon24" ><use href="#icon-satisfied"></use></svg>
+        <div><%= $m->{action_sat}  || '' %></div>
+    </button>
+    <button name="reaction" value='{"i":<%= $m->{seq} %>,"a":"dissatisfied","c":1}' class="msg-action optional" data-action="dissatisfied"  data-count="<%= $m->{action_dissat} %>">
+        <svg class="icon24" ><use href="#icon-dissatisfied"></use></svg>
+        <div><%= $m->{action_dissat} || '' %></div>
+    </button>
+
+
+    % if ($m->{side} eq 'left' ) {
+    <div class="msg-action plus js-only" data-action="unroll">
+        <svg class="icon24" ><use href="#icon-plus-em"></use></svg>
+        <div></div>
+    </div>
+    %}
+</div>
+
+% } # if actions or left side
+
+<div class="msg-time active  compact"  data-action="time" data-time="<%= $m->{epoch} %>"><%= relative_time($m->{epoch}) %></div>
+</div>
+<!--/div-->
+% }

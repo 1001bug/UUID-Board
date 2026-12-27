@@ -1,0 +1,65 @@
+% for my $chat (@$history) {
+% ###### my ($hue1,$hue2,$hue3,$hue4,   $icn1,$icn2,$icn3,$icn4) =  thread_icon_bytes($chat->{thread_id});
+% my ($sat1, $lgt1, $hue1, $icn1,    $sat2, $lgt2, $hue2, $icn2) =  thread_icon_bytes($chat->{thread_id});
+% my $thread_id_sign = signed_thread_id($chat->{thread_id});
+%
+<div class="row<%= ' unread' if $chat->{unread}  %>"
+     data-action="chat-open"
+     data-thread-id="<%= $chat->{thread_id} %>"
+     data-thread-name="<%= $chat->{name} // $chat->{thread_id} %>"
+     data-url-signed="<%= url_for('get_join', thread_id => $chat->{thread_id})->query(s => $thread_id_sign)->to_abs() %>"
+     data------url-rename="<%= url_for('post_actions', thread_id => $chat->{thread_id}, operation => 'rename') %>"
+     data-url-about="<%= url_for('get_about', thread_id => $chat->{thread_id}) %>">
+    <%= form_for 'post_actions' => { thread_id => $chat->{thread_id} , operation => 'rename' } => (method => 'POST', class => 'frm-menu3' ) => begin %>
+    <a class="icon chat-url" style="--hue1: <%= $hue1 %>; --hue2: <%= $hue2 %>; --sat1: <%= $sat1 %>%; --sat2: <%= $sat2 %>%; --lgt1: <%= $lgt1 %>%; --lgt2: <%= $lgt2 %>%; " href="<%= url_for('chat_ui', thread_id => $chat->{thread_id}) %>">
+        %= include 'auto_icons',  n => $icn1
+        <div class="separator"></div>
+        %= include 'auto_icons',  n => $icn2
+        % if ($chat->{badge}) {
+        <div class="badge"><%= $chat->{badge} %></div>
+        % }
+    </a>
+    <div class="data">
+        <details class="title" data-action="none">
+            <summary>
+                <a href="<%= url_for('chat_ui', thread_id => $chat->{thread_id}) %>"><%= $chat->{name} %></a>
+                <svg class="icon24 non-js-fallback"><use height="24px" width="24px" href="#icon-edit-pen2"></use></svg>
+                <div class="time"><%= relative_time($chat->{stat}->{epoch}) if defined $chat->{stat}->{epoch} %></div>
+            </summary>
+            <div class="renamer">
+                <%= csrf_field %>
+                <input name="chat-name" type="text" value="<%= $chat->{name} %>" maxlength="<%= $rename_length %>" size="<%= $rename_length + 2 %>">
+                <button name="chat-rename" class="msg--btn" type="submit"><svg class="icon24"><use href="#icon-save-as"></use></svg></button>
+            </div>
+        </details>
+        <div class="history">
+            % if (defined $chat->{stat}->{media_type} ) {
+            <span>From <%=  $chat->{stat}->{author_id} eq $author_id ? 'Me' : ($chat->{stat}->{nickname} ? $chat->{stat}->{nickname} . ' • ' . substr($chat->{stat}->{author_id},0,3) :  substr($chat->{stat}->{author_id},0,5)) %>:</span>
+            %if ($chat->{stat}->{media_type}) {
+            <svg class="media-icon"><use href="#icon-media-type-<%= $chat->{stat}->{media_type} %>"></use></svg> Media
+            % } else {
+            <span><%= defined($chat->{stat}->{content}) && length($chat->{stat}->{content}) > 0 ? ($chat->{stat}->{content} =~ s/^(.{75}).+/$1..../sr) : '(no text)' %></span>
+            % }
+            % } else { #def media_type
+            Empty chat
+            % } #def media_type
+        </div>
+    </div>
+    <div class="action non-js-fallback">
+        <button class ="msg--btn action-delete" formaction="<%= url_for('post_actions' => { thread_id => $chat->{thread_id} , operation => 'remove' })%>" name="chat-delete" type="submit"><svg class="icon24" ><use  href="#icon-x"></use></svg></button>
+        <a class="msg--btn" href="<%= url_for('get_about', thread_id => $chat->{thread_id}) %>" ><svg class="icon24" ><use href="#icon-export"></use></svg></a>
+    </div>
+    <div class="action js-only" data-action="none">
+        <svg class="icon24 submenu-focus" tabindex="0"><use  href="#icon-dropdown-menu"></use></svg>
+        <div class="submenu"  >
+            <button data-action="rename"><svg class="icon24"><use href="#icon-edit-pen2"></use></svg><span>Rename</span></button>
+            <button data-action="copy-link"><svg class="icon24"><use href="#icon-copy-check"></use></svg><span>Copy link</span></button>
+            <button data-action="share-link" data-capability="share"><svg class="icon24"><use href="#icon-share"></use></svg><span>Share</span></button>
+            <button data-action="about"><svg class="icon24"><use href="#icon-properties"></use></svg><span>Properties</span></button>
+            <hr/>
+            <button data-action="none" data-confirm-text="This action cannot be undone" formaction="<%= url_for('post_actions' => { thread_id => $chat->{thread_id} , operation => 'remove' })%>" name="chat-delete" type="submit"><svg class="icon24"><use href="#icon-x"></use></svg><span>Delete</span></button>
+        </div>
+    </div>
+    <% end %> <!-- actions form end -->
+</div><!-- menu row end -->
+% } #for $history

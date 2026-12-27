@@ -1,0 +1,62 @@
+%# type: new_reaction | new_join
+%#
+%# nickname  => $nickname
+%# thread_id => $thread_id,
+%# author_id => $author_id,
+%# index     => $index,
+%# action    => $action,
+%# new_value => $new_value,
+%# epoch        => $epoch,
+%#
+%# new_join
+%# nickname  => $nickname
+%# thread_id => $thread_id,
+%# author_id => $author_id,
+%# epoch        => $epoch,
+%
+%
+% my ($sat, $lgt, $hue, $icn) =  author_bytes($author_id);
+%
+% if ($type eq 'new_reaction') {
+<div class="log" data-author="<%= $author_id %>" data-in-reply-to="<%= $index %>" data-action="scroll-to" data-emojo="<%= $action %>" data-new-value="<%= $new_value %>" data-time="<%= $epoch %>">
+    <div class="msg-author" data-author="<%= $author_id %>" style="--hue: <%= $hue %>;--sat: <%= $sat %>%;--lgt: <%= $lgt %>%;">
+        <!--svg ><use href="#icon-author-<%= $icn %>"></use></svg-->
+        %= include 'auto_icons',  n => $icn
+        <span><%= $nickname ? $nickname . ' • ' . substr($author_id,0,3) :  substr($author_id,0,5) =%></span>
+    </div>
+    <svg class="icon24" ><use href="#icon-<%= $action %>"></use></svg>
+%if($count > 1 ) {
+    <span style="font-size: small;align-self: end;margin-left: -4px;">&plus;<%= $count %></span>
+%}
+    <div class="msg-time active"  data-action="time" data-time="<%= $epoch %>"><%= relative_time($epoch) %></div>
+</div>
+% } elsif ($type eq 'new_join') {
+<div class="log" data-author="<%= $author_id %>" data-time="<%= $epoch %>">
+    <div class="msg-author" data-author="<%= $author_id %>" style="--hue: <%= $hue %>;--sat: <%= $sat %>%;--lgt: <%= $lgt %>%;">
+        %= include 'auto_icons',  n => $icn
+        <span><%= $nickname ? $nickname . ' • ' . substr($author_id,0,3) :  substr($author_id,0,5) =%></span>
+    </div>
+    Joined
+    <div class="msg-time active"  data-action="time" data-time="<%= $epoch %>"><%= relative_time($epoch) %></div>
+</div>
+% } elsif ($type eq 'new_clear') {
+<div class="log" style="color: var(--danger)" data-author="<%= $author_id %>" data-time="<%= $epoch %>">
+    <div class="msg-author" data-author="<%= $author_id %>" style="--hue: <%= $hue %>;--sat: <%= $sat %>%;--lgt: <%= $lgt %>%;">
+        %= include 'auto_icons',  n => $icn
+        <span><%= $nickname ? $nickname . ' • ' . substr($author_id,0,3) :  substr($author_id,0,5) =%></span>
+    </div>
+    Deleted all messages
+    <div class="msg-time active"  data-action="time" data-time="<%= $epoch %>"><%= relative_time($epoch) %></div>
+</div>
+% } elsif ($type eq 'new_lock') {
+<div class="log" style="color: var(--danger)" data-author="<%= $author_id %>" data-time="<%= $epoch %>">
+    <div class="msg-author" data-author="<%= $author_id %>" style="--hue: <%= $hue %>;--sat: <%= $sat %>%;--lgt: <%= $lgt %>%;">
+        %= include 'auto_icons',  n => $icn
+        <span><%= $nickname ? $nickname . ' • ' . substr($author_id,0,3) :  substr($author_id,0,5) =%></span>
+    </div>
+    Locked for new messages
+    <div class="msg-time active"  data-action="time" data-time="<%= $epoch %>"><%= relative_time($epoch) %></div>
+</div>
+% } else {
+<div class="log">Unknown record type</div>
+% }
